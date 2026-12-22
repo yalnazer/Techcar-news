@@ -50,6 +50,44 @@ npm install -g pnpm@12.21.0
 
    This also sets up the Husky pre-commit hook automatically.
 
+## Local database (PostgreSQL)
+
+Requires **Docker Desktop** (running).
+
+1. Create your local environment file from the template (never commit `.env.local`—Git ignores it):
+
+   - **Windows (PowerShell):**
+
+     ```powershell
+     Copy-Item .env.example .env.local
+     ```
+
+   - **macOS / Linux:**
+
+     ```bash
+     cp .env.example .env.local
+     ```
+
+2. Open `.env.local` and fill in your own local-only values:
+   - `POSTGRES_DB` (for example: `techcar_dev`)
+   - `POSTGRES_USER` (for example: `techcar`)
+   - `POSTGRES_PASSWORD` (pick any local password)
+   - `POSTGRES_PORT` (usually `5432`)
+   - `DATABASE_URL` (for example: `postgresql://<user>:<password>@127.0.0.1:5432/<db>`)
+
+3. Start, check, and stop Postgres (always pass `--env-file .env.local`):
+
+   ```powershell
+   # Start Postgres in the background
+   docker compose --env-file .env.local -f infra/docker-compose.yml up -d
+
+   # Check status (wait until it shows "healthy")
+   docker compose --env-file .env.local -f infra/docker-compose.yml ps
+
+   # Stop Postgres (keeps your data)
+   docker compose --env-file .env.local -f infra/docker-compose.yml down
+   ```
+
 ## Run checks
 
 Run these commands from the repo root:
@@ -74,9 +112,12 @@ On GitHub, [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `pnpm ins
 ├── .github/workflows/ci.yml   # GitHub Actions CI checks
 ├── .husky/pre-commit          # Runs lint-staged before commits
 ├── docs/                      # Product, architecture, roadmap, and specs (01-10)
+├── infra/
+│   └── docker-compose.yml     # Local PostgreSQL 18 container
 ├── packages/
 │   └── shared/                # Starter shared TypeScript package (@techcar/shared)
 ├── AGENTS.md                  # Workflow rules and code conventions
+├── .env.example               # Template of environment variable names (no secrets)
 ├── .gitignore                 # Ignores node_modules, build outputs, and .env* (keeps .env.example)
 ├── .nvmrc                     # Pins Node.js 26
 ├── .prettierrc                # Prettier formatting rules
